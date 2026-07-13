@@ -9,24 +9,24 @@ type BoardViewEvents = {
   select(point: XiangqiPoint): void;
 };
 
-const pieceGlyphs: Record<XiangqiSide, Record<XiangqiPieceType, string>> = {
+const pieceAssets: Record<XiangqiSide, Record<XiangqiPieceType, string>> = {
   red: {
-    general: "帥",
-    advisor: "仕",
-    elephant: "相",
-    horse: "傌",
-    rook: "俥",
-    cannon: "炮",
-    soldier: "兵",
+    general: "/pieces/rk.svg",
+    advisor: "/pieces/ra.svg",
+    elephant: "/pieces/rb.svg",
+    horse: "/pieces/rn.svg",
+    rook: "/pieces/rr.svg",
+    cannon: "/pieces/rc.svg",
+    soldier: "/pieces/rp.svg",
   },
   black: {
-    general: "將",
-    advisor: "士",
-    elephant: "象",
-    horse: "馬",
-    rook: "車",
-    cannon: "砲",
-    soldier: "卒",
+    general: "/pieces/bk.svg",
+    advisor: "/pieces/ba.svg",
+    elephant: "/pieces/bb.svg",
+    horse: "/pieces/bn.svg",
+    rook: "/pieces/br.svg",
+    cannon: "/pieces/bc.svg",
+    soldier: "/pieces/bp.svg",
   },
 };
 
@@ -128,9 +128,11 @@ export class XiangqiBoardView {
         );
 
         if (piece) {
-          const token = document.createElement("span");
+          const token = document.createElement("img");
           token.className = `xiangqi-piece ${piece.side}`;
-          token.textContent = pieceGlyphs[piece.side][piece.type];
+          token.src = pieceAssets[piece.side][piece.type];
+          token.alt = "";
+          token.draggable = false;
           token.setAttribute("aria-hidden", "true");
           button.append(token);
         }
@@ -233,24 +235,32 @@ export class XiangqiBoardView {
   }
 
   #renderCaptured(captured: Array<{ side: XiangqiSide; type: XiangqiPieceType }>) {
-    const red = captured.filter((piece) => piece.side === "red");
-    const black = captured.filter((piece) => piece.side === "black");
-    const hasCaptures = red.length > 0 || black.length > 0;
+    const capturedByRed = captured.filter((piece) => piece.side === "black");
+    const capturedByBlack = captured.filter((piece) => piece.side === "red");
+    const hasCaptures = capturedByRed.length > 0 || capturedByBlack.length > 0;
     this.#captured.hidden = !hasCaptures;
     this.#captured.replaceChildren();
     if (!hasCaptures) return;
 
-    for (const [label, side, pieces] of [
-      ["Red lost", "red", red],
-      ["Black lost", "black", black],
+    for (const [label, pieces] of [
+      ["Red captured", capturedByRed],
+      ["Black captured", capturedByBlack],
     ] as const) {
       const group = document.createElement("div");
       group.className = "xiangqi-captured-group";
       const title = document.createElement("span");
       title.textContent = label;
-      const glyphs = document.createElement("strong");
-      glyphs.textContent = pieces.map((piece) => pieceGlyphs[side][piece.type]).join("") || "-";
-      group.append(title, glyphs);
+      const tokens = document.createElement("div");
+      tokens.className = "xiangqi-captured-pieces";
+      for (const piece of pieces) {
+        const token = document.createElement("img");
+        token.src = pieceAssets[piece.side][piece.type];
+        token.alt = "";
+        token.draggable = false;
+        token.setAttribute("aria-hidden", "true");
+        tokens.append(token);
+      }
+      group.append(title, tokens);
       this.#captured.append(group);
     }
   }
