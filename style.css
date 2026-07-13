@@ -298,9 +298,9 @@ body {
 
   .xiangqi-board {
     grid-row: 2;
-    height: 100%;
-    width: auto;
-    max-width: min(100%, 92vw);
+    width: min(100%, 92vw);
+    height: auto;
+    max-width: 100%;
     max-height: 100%;
   }
 
